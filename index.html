@@ -115,7 +115,7 @@ section{padding:64px 0}
 .mm{box-shadow:0 20px 30px -24px rgba(0,0,0,.4)}
 footer{background:var(--surface);border-top:1px solid var(--line);padding-top:30px}
 .cf{fill:#f6c79b}.cs{fill:#e9a56b}.cp{fill:#f4a3ac}.ci{fill:#263043}.cb{fill:var(--accent)}.cl{stroke:#263043;stroke-width:2.5;stroke-linecap:round;fill:none}
-.modal{position:fixed;inset:0;z-index:60;background:rgba(20,28,24,.55);display:grid;place-items:center;padding:18px}.modal[hidden],#admin[hidden]{display:none}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(20,28,24,.55);display:grid;place-items:center;padding:18px}.modal[hidden],#admin[hidden]{display:none}body:not(.admv) #admin,body.admv section:not(#admin),body.admv .hero,body.admv footer,body.admv nav a:not(#backShop),body:not(.admv) #backShop,body.admv #cartBtn{display:none!important}body.admv #admin{min-height:100vh}
 .modal .box{background:var(--surface);border-radius:24px;padding:24px;width:min(460px,100%);max-height:90vh;overflow:auto}
 .paySum{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}.payAmt{font-size:1.5rem;font-weight:800;color:var(--accent)}
 .qrBox{display:grid;justify-items:center;gap:8px;padding:16px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}.qrBox svg{width:168px;height:168px;background:#fff;padding:8px;border-radius:12px}.qrBox [hidden]{display:none}
@@ -139,7 +139,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding-top:30
 <header>
  <div class="wrap">
   <div class="logo"><b>🐾</b>肉球日常</div>
-  <nav><a href="#analyze">毛孩適配分析</a><a href="#shop">商品</a><a href="#detail">營養資料</a><a href="#proof">買家秀</a><a href="#admin" id="admLink" hidden>賣家後台</a></nav>
+  <nav><a href="#analyze">毛孩適配分析</a><a href="#shop">商品</a><a href="#detail">營養資料</a><a href="#proof">買家秀</a><a href="#admin" id="admLink" target="_blank" rel="noopener" hidden>賣家後台 ↗</a><a href="#shop" id="backShop">← 回到商店</a></nav>
   <button class="chip" id="mmBtn" aria-expanded="false">商品分類 ▾</button>
   <button class="chip" id="memBtn">登入／註冊</button><button class="btn" id="cartBtn">購物車 <span id="cnt">0</span></button>
  </div>
@@ -207,7 +207,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding-top:30
 </div></section>
 
 <section id="admin" hidden style="background:var(--surface)"><div class="wrap">
- <div class="row" style="justify-content:space-between;align-items:center"><h2>賣家後台</h2><span class="row"><button class="btn alt" id="csv">匯出訂單 CSV</button><button class="btn alt" id="admX">回到頂端</button></span></div>
+ <div class="row" style="justify-content:space-between;align-items:center"><h2>賣家後台</h2><span class="row"><button class="btn alt" id="csv">匯出訂單 CSV</button><button class="btn alt" id="admX">回到商店</button></span></div>
  <p class="meta" id="admNote"></p>
  <div class="kpi" id="kpi"></div>
  <div class="charts"><div class="card"><h3>各寵物營收</h3><div id="chPet"></div></div><div class="card"><h3>各類別營收</h3><div id="chCat"></div></div><div class="card"><h3>熱銷商品（件數）</h3><div id="chProd"></div></div></div>
@@ -893,7 +893,9 @@ let ADM=false,UNLOCK=false;
 function isSeller(){const m=SESS&&me();return !!(m&&m.role=='seller'&&(!DB||OWNER))}
 function applyAdmin(){const v=isSeller();$('#admin').hidden=!v;$('#admLink').hidden=!v;
  if(v){renderAdmin();renderMgr()}
- else{['kpi','chPet','chCat','chProd','ordT','prodT','stkNote','admNote'].forEach(id=>{const e=$('#'+id);if(e)e.innerHTML=''});if(location.hash=='#admin')history.replaceState(null,'',location.pathname+location.search)}}
+ else{['kpi','chPet','chCat','chProd','ordT','prodT','stkNote','admNote'].forEach(id=>{const e=$('#'+id);if(e)e.innerHTML=''});if(location.hash=='#admin')history.replaceState(null,'',location.pathname+location.search)}admRoute()}
+function admRoute(){const on=location.hash=='#admin'&&isSeller(),was=document.body.classList.contains('admv');document.body.classList.toggle('admv',on);document.title=on?'賣家後台｜肉球日常':'肉球日常｜寵物鮮食適配分析';if(on&&!was){scrollTo(0,0);renderAdmin();renderMgr()}}
+addEventListener('hashchange',admRoute);
 function showAdmin(b){ADM=b;applyAdmin()}
 function bars(m,lab,fmt){const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class='hb'><span>${esc(lab(k))}</span><div class='bar'><i style='width:${v/mx*100}%'></i></div><b>${fmt(v)}</b></div>`).join(''):'<p class="meta">尚無資料</p>'}
 function renderAdmin(){
@@ -917,7 +919,7 @@ async function initBackend(){
  $('#pcCvc').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)};
  const unlock=()=>{UNLOCK=true;applyAdmin();if(!$('#admin').hidden){location.hash='#admin';toast('已進入後台')}};
  let lc=0,lt=0;$('.logo').addEventListener('click',()=>{const n=Date.now();lc=n-lt<1500?lc+1:1;lt=n;if(lc>=5){lc=0;unlock()}});
- $('#admX').onclick=()=>scrollTo({top:0,behavior:'smooth'});$('#ckX').onclick=$('#ckOk').onclick=()=>{$('#ck').hidden=true};
+ $('#admX').onclick=()=>{location.hash='#shop'};$('#ckX').onclick=$('#ckOk').onclick=()=>{$('#ck').hidden=true};
  $('#csv').onclick=async()=>{const rows=[['訂單','時間','收件人','電話','地址','付款','配送','金額','狀態','商品']];ORD.forEach(x=>rows.push([x.id,new Date(x.ts).toLocaleString('zh-TW'),x.name,x.tel,x.addr,x.pay,x.shipM,x.total,x.status,x.items.map(i=>i.n+'×'+i.q).join('；')]));
   const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
   try{const d=typeof claude!='undefined'?await claude.use('downloads'):null;if(!d){if(typeof claude=='undefined'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='orders.csv';a.click();return}toast('此環境無法下載');return}await d.save({filename:'orders.csv',data:csv})}catch(e){toast('已取消下載')}};
