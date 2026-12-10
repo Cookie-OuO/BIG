@@ -132,7 +132,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding-top:30
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .pr{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}.pr h4{margin:0 0 4px;font-size:1rem}.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0}
 .ptag{display:inline-block;font-size:.78rem;border-radius:99px;padding:0 10px;margin:2px 4px 2px 0;background:var(--butter);color:var(--ink)}
-#promoBox .abcAl{margin:6px 0}#promoBox .chip{cursor:pointer}
+#promoBox .abcAl{margin:6px 0}.lk{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.lk .row{gap:6px;margin:6px 0}.lk select{flex:1 1 150px;min-width:0;max-width:100%}.lkl{max-height:240px;overflow:auto}.lkr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:.86rem;padding:5px 0;border-bottom:1px solid var(--line)}.lkr .chip{margin-left:auto}.lkw{color:var(--warn);font-size:.8rem}#promoBox .chip{cursor:pointer}
 </style>
 </head>
 <body>
@@ -641,14 +641,15 @@ const DEF=()=>{if(DEF.c)return DEF.c;const a=P.filter(p=>!p.trial).map(p=>({id:p
 const clsOf=id=>(PROMO.ab&&PROMO.ab[id])||DEF()[id]||'C';
 function calc(){const R=PROMO.r,tg=new Set(),L=cart.map((c,i)=>{const p=P.find(x=>x.id==c.id);return{i,p,c,q:c.q,u:p.trial?0:p.pr*(c.type=='定期購（寄倉）'?.95:1),cl:p.trial?'':clsOf(p.id),d:0}});
  const sum=f=>L.filter(f).reduce((s,l)=>s+l.u*l.q,0),A=sum(l=>l.cl=='A'&&l.c.type!='加價購'),raw=sum(()=>1);
+ const inC=new Set(L.filter(l=>l.c.type!='加價購'&&!l.p.trial).map(l=>l.p.id)),lkT=k=>{const x=R[k].lk||[];return x.length?new Set(x.filter(y=>inC.has(y[0])).map(y=>y[1])):null},gT=lkT('gift'),aT=lkT('addon'),pT=lkT('pair');
  const okAO=R.addon.on&&A>=R.addon.min;let left=R.addon.max;
- L.filter(l=>l.c.type=='加價購').forEach(l=>{const k=okAO&&l.cl=='C'?Math.min(l.q,left):0;left-=k;l.bad=!k;if(k){l.d+=k*l.u*R.addon.off/100;tg.add('加價購')}});
- if(R.pair.on&&A>0){let m=R.pair.max;L.filter(l=>l.cl=='B'&&l.c.type!='加價購').forEach(l=>{const k=Math.min(l.q,m);m-=k;if(k){l.d+=k*l.u*R.pair.off/100;tg.add('搭配折扣')}})}
+ L.filter(l=>l.c.type=='加價購').forEach(l=>{const k=okAO&&(aT?aT.has(l.p.id):l.cl=='C')?Math.min(l.q,left):0;left-=k;l.bad=!k;if(k){l.d+=k*l.u*R.addon.off/100;tg.add('加價購')}});
+ if(R.pair.on&&(pT||A>0)){let m=R.pair.max;L.filter(l=>(pT?pT.has(l.p.id):l.cl=='B')&&l.c.type!='加價購').forEach(l=>{const k=Math.min(l.q,m);m-=k;if(k){l.d+=k*l.u*R.pair.off/100;tg.add('搭配折扣')}})}
  const us=[];L.filter(l=>l.cl=='C'&&l.c.type!='加價購').forEach(l=>{for(let j=0;j<l.q;j++)us.push(l)});
  if(R.multi.on){us.sort((a,b)=>a.u-b.u);const f=Math.floor(us.length/R.multi.n);for(let j=0;j<f;j++){us[j].d+=us[j].u;tg.add('多件免費')}}
  const used={};cart.forEach(c=>used[c.id]=(used[c.id]||0)+c.q);
  const pw={};L.filter(l=>l.cl=='A').forEach(l=>pw[l.p.pet]=(pw[l.p.pet]||0)+l.u*l.q);const top=Object.keys(pw).sort((a,b)=>pw[b]-pw[a])[0];
- const ao=P.filter(p=>!p.off&&!p.trial&&p.pr>0&&clsOf(p.id)=='C'&&stockOf(p)-(used[p.id]||0)>=1).sort((a,b)=>((b.pet==top)-(a.pet==top))||stockOf(b)-stockOf(a)),pool=ao.filter(p=>p.pr<=R.gift.cap),sel=top&&pool.some(p=>p.pet==top)?pool.filter(p=>p.pet==top):pool,pick=sel.find(p=>p.id==GP)||sel[0];
+ const av=p=>!p.off&&!p.trial&&p.pr>0&&stockOf(p)-(used[p.id]||0)>=1,od=(a,b)=>((b.pet==top)-(a.pet==top))||stockOf(b)-stockOf(a),ao=P.filter(p=>av(p)&&(aT?aT.has(p.id):clsOf(p.id)=='C')).sort(od),pool=P.filter(p=>av(p)&&p.pr<=R.gift.cap&&(gT?gT.has(p.id):clsOf(p.id)=='C')).sort(od),sel=gT?pool:top&&pool.some(p=>p.pet==top)?pool.filter(p=>p.pet==top):pool,pick=sel.find(p=>p.id==GP)||sel[0];
  const gifts=R.gift.on&&A>=R.gift.min&&pick?[{p:pick,q:1}]:[];if(gifts.length)tg.add('滿額贈');
  (PROMO.bundles||[]).filter(b=>b.on!==false&&b.ids&&b.ids.length>1).forEach(b=>{const av=id=>L.filter(l=>l.p.id==id&&l.c.type!='加價購'&&!l.p.trial).reduce((a,l)=>a+l.q,0),k=Math.min(...b.ids.map(av));if(k<1)return;
    b.ids.forEach(id=>{let r=k;L.filter(l=>l.p.id==id&&l.c.type!='加價購').forEach(l=>{const n=Math.min(l.q,r);r-=n;if(n)l.d=Math.max(l.d,Math.min(n*l.u*b.off/100,l.u*l.q))})});tg.add('組合優惠')});
@@ -676,22 +677,26 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   PROMO.bundles.push({id:Date.now(),n:(d.bdsug?'':BD.n.trim())||ids.map(i=>(P.find(p=>p.id==i)||{}).n).join('＋'),ids,off,on:true});if(!d.bdsug)BD.n='';toast('組合已建立')}
  saveCatalog();renderBundles();renderBundleAdm(true);renderCart()});
 function promoTag(p){if(p.trial)return'';const R=PROMO.r,c=clsOf(p.id),t=[];
- if(c=='A'){t.push('⭐ 主力推薦');if(R.gift.on)t.push(`滿 ${money(R.gift.min)} 送好禮`)}
- if(c=='B'){t.push('👍 人氣搭檔');if(R.pair.on)t.push(`同單買主力再省 ${R.pair.off}%`)}
+ const nm=id=>(P.find(x=>x.id==id)||{}).n,to=k=>(R[k].lk||[]).filter(x=>x[0]==p.id).map(x=>nm(x[1])).filter(Boolean),fr=k=>(R[k].lk||[]).filter(x=>x[1]==p.id).map(x=>nm(x[0])).filter(Boolean);
+ if(c=='A'){t.push('⭐ 主力推薦');if(R.gift.on)t.push(to('gift').length?`滿 ${money(R.gift.min)} 送「${esc(to('gift')[0])}」`:`滿 ${money(R.gift.min)} 送好禮`);if(R.addon.on&&to('addon').length)t.push(`可加購「${esc(to('addon')[0])}」`);if(R.pair.on&&to('pair').length)t.push(`搭「${esc(to('pair')[0])}」省 ${R.pair.off}%`)}
+ if(c=='B'){t.push('👍 人氣搭檔');if(R.pair.on&&(!(R.pair.lk||[]).length||fr('pair').length))t.push(fr('pair').length?`搭「${esc(fr('pair')[0])}」再省 ${R.pair.off}%`:`同單買主力再省 ${R.pair.off}%`)}
  if(c=='C'){t.push('🎁 超值福利');if(R.gift.on)t.push('買主力滿額免費送');if(R.addon.on)t.push(`加價購再省 ${R.addon.off}%`);if(R.multi.on)t.push(`${R.multi.n} 件最低價免費`)}
  return `<div>${t.map(x=>`<span class="ptag">${x}</span>`).join('')}</div>`}
 function renderPromo(f){const box=$('#promoUI');if(!box||$('#admin').hidden)return;if(!f&&box.contains(document.activeElement)&&document.activeElement!==document.body)return;
  const R=PROMO.r,live=P.filter(p=>!p.trial&&!p.off),n={A:0,B:0,C:0};live.forEach(p=>n[clsOf(p.id)]++);
- const rule=(k,ic,ti,desc,fs)=>`<div class="pr"><h4>${ic} ${ti}<label style="float:right;font-weight:400"><input type="checkbox" data-pr="${k}.on"${R[k].on?' checked':''}> 啟用</label></h4><p class="meta">${desc}</p><div class="row">${fs.map(([f,l,u])=>`<label>${l} <input class="fi" type="number" min="1" data-pr="${k}.${f}" value="${R[k][f]}" style="width:78px">${u}</label>`).join('')}</div></div>`;
+ const rule=(k,ic,ti,desc,fs,tc)=>`<div class="pr"><h4>${ic} ${ti}<label style="float:right;font-weight:400"><input type="checkbox" data-pr="${k}.on"${R[k].on?' checked':''}> 啟用</label></h4><p class="meta">${desc}</p><div class="row">${fs.map(([f,l,u])=>`<label>${l} <input class="fi" type="number" min="1" data-pr="${k}.${f}" value="${R[k][f]}" style="width:78px">${u}</label>`).join('')}</div>${tc?lkUI(k,tc):''}</div>`,
+  nm=id=>{const p=P.find(x=>x.id==id);return p?esc(p.n):'（已刪除）'},opt=c=>live.filter(p=>clsOf(p.id)==c).sort((a,b)=>a.pet.localeCompare(b.pet)||a.pr-b.pr).map(p=>`<option value="${p.id}">${esc(p.n)}（${PETS[p.pet].n}／${money(p.pr)}）</option>`).join(''),
+  lkUI=(k,tc)=>{const lk=R[k].lk||[],w=x=>{const a=P.find(p=>p.id==x[0]),b=P.find(p=>p.id==x[1]),m=[];if(!a||!b)return"<span class='lkw'>商品已刪除</span>";if(clsOf(a.id)!='A')m.push('主商品已不是 A 類');if(clsOf(b.id)!=tc)m.push(`搭配商品已不是 ${tc} 類`);if(k=='gift'&&b.pr>R.gift.cap)m.push('超過贈品上限，不會送出');if(b.off||stockOf(b)<1)m.push('缺貨或下架');return m.length?`<span class='lkw'>⚠ ${m.join('、')}</span>`:''};
+   return `<div class="lk"><b>指定商品配對</b> <span class="meta">${lk.length?`已設 ${lk.length} 組：只有購物車內有該 A 商品時，才套用到它配對的 ${tc} 商品`:`尚未設定：所有 A 類 × 所有 ${tc} 類自動套用`}</span><div class="row"><select class="fi" data-lka="${k}" aria-label="A 類商品">${opt('A')}</select><select class="fi" data-lkt="${k}" aria-label="${tc} 類商品">${opt(tc)}</select></div><div class="row"><button class="btn alt" data-lkadd="${k}">新增配對</button><button class="btn alt" data-lksug="${k}">每項 A 自動配一項 ${tc}</button>${lk.length?`<button class="chip" data-lkclr="${k}">清除全部</button>`:''}</div><div class="lkl">${lk.map((x,i)=>`<div class="lkr"><span class="abc A">A</span>${nm(x[0])} → <span class="abc ${tc}">${tc}</span>${nm(x[1])} ${w(x)}<button class="chip" data-lkx="${k}.${i}">移除</button></div>`).join('')}</div></div>`};
  const po=ORD.filter(o=>o.promo&&(o.promo.tags||[]).length),it=ORD.flatMap(o=>o.items||[]),gi=it.filter(i=>i.gift),ao=it.filter(i=>i.type=='加價購'),
  gq=gi.reduce((s,i)=>s+i.q,0),gv=gi.reduce((s,i)=>s+(i.gp||0)*i.q,0),pd=ORD.reduce((s,o)=>s+((o.promo&&o.promo.pd)||0),0),aq=ao.reduce((s,i)=>s+i.q,0),ar=ao.reduce((s,i)=>s+i.q*i.pr,0);
  const pool=live.filter(p=>clsOf(p.id)=='C'&&p.pr>0&&stockOf(p)>0).sort((a,b)=>stockOf(b)-stockOf(a)).slice(0,8);
  box.innerHTML=`<div class="abcAl info">前台目前使用：<b>${PROMO.ab?'你發布的 ABC 分級（'+new Date(PROMO.ts).toLocaleString('zh-TW')+'）':'預設分級（依商品歷史銷量估算）'}</b>。累積足夠訂單後，按下「套用」讓前台改用真實銷售分級，建議每月更新一次。<div class="row" style="margin-top:8px"><button class="btn" data-pp="pub">📌 套用目前 ABC 分級到前台</button><button class="btn alt" data-pp="reset">還原預設分級</button></div></div>
  <div class="abcTiles"><div><span class="abc A">A</span> <b>${n.A}</b> 項<div class="meta">⭐ 主力推薦：不打折，當作滿額門檻</div></div><div><span class="abc B">B</span> <b>${n.B}</b> 項<div class="meta">👍 人氣搭檔：搭配主力享折扣</div></div><div><span class="abc C">C</span> <b>${n.C}</b> 項<div class="meta">🎁 超值福利：贈品／加價購／多件免費</div></div></div>
  <div class="pgrid">
- ${rule('gift','🎁','買 A 送 C（滿額贈）','購物車內 A 類商品（不含加價購）合計達門檻，自動贈送 1 件 C 類商品，優先送同寵物、庫存最多的品項，客人可在購物車換品項。贈品不計入 ABC 營收。',[['min','A 類滿','元'],['cap','贈品單價上限','元']])}
- ${rule('addon','🛒','買 A 加價購 C','A 類滿額後，C 類商品可用折扣價加購，等於讓客人用小額換回購理由。',[['min','A 類滿','元'],['off','折扣','%'],['max','每單最多','件']])}
- ${rule('pair','👍','A＋B 搭配折扣','同單有 A 類時，B 類商品享折扣，把 B 的銷量與客單價推上去，培養升級成 A。',[['off','折扣','%'],['max','每單最多','件']])}
+ ${rule('gift','🎁','買 A 送 C（滿額贈）','購物車內 A 類商品（不含加價購）合計達門檻，自動贈送 1 件 C 類商品，送哪一件依下方「指定商品配對」；沒設配對時優先送同寵物、庫存最多的品項。客人可在購物車換品項。贈品不計入 ABC 營收。',[['min','A 類滿','元'],['cap','贈品單價上限','元']],'C')}
+ ${rule('addon','🛒','買 A 加價購 C','A 類滿額後，C 類商品可用折扣價加購，等於讓客人用小額換回購理由。可指定哪項 A 開放加購哪項 C。',[['min','A 類滿','元'],['off','折扣','%'],['max','每單最多','件']],'C')}
+ ${rule('pair','👍','A＋B 搭配折扣','同單有 A 類時，B 類商品享折扣，把 B 的銷量與客單價推上去，培養升級成 A。可指定哪項 A 搭哪項 B 才有折扣。',[['off','折扣','%'],['max','每單最多','件']],'B')}
  ${rule('multi','🧺','C 類多件免費','同單 C 類商品每湊 N 件，最便宜的一件免費，適合清庫存。',[['n','每','件'] ])}
  </div>
  <div class="abcTiles"><div><b>${po.length}</b> 筆<div class="meta">使用行銷優惠的訂單（占全部 ${ORD.length?(po.length/ORD.length*100).toFixed(0):0}%）</div></div><div><b>${money(pd)}</b><div class="meta">折扣讓利</div></div><div><b>${gq}</b> 件<div class="meta">贈品送出，原價 ${money(gv)}</div></div><div><b>${aq}</b> 件<div class="meta">加價購，營收 ${money(ar)}</div></div></div>
@@ -707,6 +712,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 document.addEventListener('change',e=>{const g=e.target.closest('#giftSel');if(g){GP=+g.value;renderCart();return}const t=e.target.closest('[data-pr]');if(!t)return;const[k,f]=t.dataset.pr.split('.');
  if(t.type=='checkbox')PROMO.r[k][f]=t.checked;else{const v=Math.round(+t.value);if(!(v>=1)||(f=='off'&&v>90)||(k=='multi'&&v<2)){toast(f=='off'?'折扣請輸入 1–90':'請輸入有效數字');renderPromo(true);return}PROMO.r[k][f]=v}
  saveCatalog();renderCart();renderGrid();renderPromo(true);toast('行銷策略已更新')});
+function lkSuggest(k,tc){const R=PROMO.r[k];R.lk=R.lk||[];const live=P.filter(p=>!p.trial&&!p.off),has=new Set(R.lk.map(x=>x[0])),cnt={};R.lk.forEach(x=>cnt[x[1]]=(cnt[x[1]]||0)+1);let n=0;
+ live.filter(p=>clsOf(p.id)=='A'&&!has.has(p.id)).sort((a,b)=>b.pr-a.pr).forEach(a=>{const c=live.filter(p=>clsOf(p.id)==tc&&p.pet==a.pet&&stockOf(p)>0&&(k!='gift'||p.pr<=PROMO.r.gift.cap));if(!c.length)return;
+  c.sort((x,y)=>((y.c!=a.c)-(x.c!=a.c))||(cnt[x.id]||0)-(cnt[y.id]||0)||stockOf(y)-stockOf(x));const b=c[0];cnt[b.id]=(cnt[b.id]||0)+1;R.lk.push([a.id,b.id]);n++});return n}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!t.closest('#promoUI'))return;const d=t.dataset,k=d.lkadd||d.lksug||d.lkclr||(d.lkx&&d.lkx.split('.')[0]);if(!k||!PROMO.r[k])return;const R=PROMO.r[k];R.lk=R.lk||[];let msg='配對已更新';
+ if(d.lkadd){const a=+$(`[data-lka="${k}"]`).value,b=+$(`[data-lkt="${k}"]`).value;if(!a||!b){toast('請先選好兩項商品');return}if(R.lk.some(x=>x[0]==a&&x[1]==b)){toast('這組配對已經有了');return}R.lk.push([a,b]);msg='配對已新增'}
+ else if(d.lksug){const n=lkSuggest(k,k=='pair'?'B':'C');if(!n){toast('沒有可再建議的配對（每項 A 都已配好，或找不到同寵物的商品）');return}msg=`已新增 ${n} 組建議配對，可逐筆移除或調整`}
+ else if(d.lkclr){R.lk=[];msg='已清除，改回全部自動套用'}else{R.lk.splice(+d.lkx.split('.')[1],1);msg='配對已移除'}
+ saveCatalog();renderCart();renderGrid();renderPromo(true);toast(msg)});
 const trialInCart=()=>cart.filter(c=>isTrial(c.id)).reduce((a,c)=>a+c.q,0);
 async function myOrders(){const m=SESS&&me();if(!m)return[];const l=lget().filter(o=>o.member==m.email);
  if(DB&&UID){try{const s=await DB.doc('orders/'+UID).get();if(s.exists)(s.data().list||[]).forEach(o=>{if(o.member==m.email&&!l.some(x=>x.id==o.id))l.push(o)})}catch(e){}}return l}
