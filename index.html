@@ -133,6 +133,11 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding-top:30
 .pr{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}.pr h4{margin:0 0 4px;font-size:1rem}.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0}
 .ptag{display:inline-block;font-size:.78rem;border-radius:99px;padding:0 10px;margin:2px 4px 2px 0;background:var(--butter);color:var(--ink)}
 #promoBox .abcAl{margin:6px 0}.lk{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.lk .row{gap:6px;margin:6px 0}.lk select{flex:1 1 150px;min-width:0;max-width:100%}.lkl{max-height:240px;overflow:auto}.lkr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:.86rem;padding:5px 0;border-bottom:1px solid var(--line)}.lkr .chip{margin-left:auto}.lkw{color:var(--warn);font-size:.8rem}#promoBox .chip{cursor:pointer}
+.rm{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:18px;margin-top:14px;background:var(--surface)}
+.rm .when{display:inline-block;border-radius:6px;padding:1px 10px;font-weight:700;font-size:.85rem;color:var(--c);background:var(--bg)}
+.rm h4{font-size:1.2rem;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}.rm h5{font-size:1rem;margin:10px 0 4px;color:var(--c)}
+.rm ul{margin:0;padding-left:20px}.rm .kp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}
+.rm .fx{text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;font-weight:700;margin:8px 0}
 </style>
 </head>
 <body>
@@ -220,6 +225,28 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding-top:30
   <p class="meta">依 ABC 分級自動在前台套用優惠：主力（A）不打折、當作入口；人氣（B）靠搭配提升連帶率；超值福利（C）當贈品與加價購消化庫存。改完立即生效。</p>
   <div id="promoUI"></div></div>
   <div class="card" id="bundleCard" style="margin-top:16px"><h3>🧩 指定商品組合販售</h3><p class="meta">自己挑 2–3 項商品綁成組合，設定折扣後會出現在前台「組合優惠」，客人一鍵加入。組合折扣不與其他行銷優惠疊加，取對客人較優的一個。</p><div id="bundleUI"></div></div>
+  <div class="card" id="roadCard" style="margin-top:16px"><h3>📍 階段性執行建議</h3>
+ <p class="meta">為讓策略順利落地並提高投資報酬率（ROI），依三個階段推動，每階段只盯少數核心指標。指標目標值為建議起點，請依實際數據調整。</p>
+ <div class="rm" style="--c:var(--ok)"><span class="when">短期 0–6 個月</span><h4>單點突破：建立「先分析、再試吃」的信任標竿</h4>
+  <h5>策略作法</h5><ul>
+  <li>不急著擴品項，行銷資源集中在<b>貓、狗挑嘴飼主</b>，把「30 秒適配分析＋AI 營養顧問＋開罐實拍」做出口碑。</li>
+  <li>以適配分析結果當社群分享素材，搭配中小型寵物 KOL 開箱與推薦碼擴散。</li>
+  <li>試吃包目前限鐵牌（累積消費滿 $1,000）以上，新客拿不到。建議測試「新會員首次 1 份」作為獲客鉤子，並先算好單份成本。</li></ul>
+  <div class="kp"><h5>理論與指標：顧客獲取成本（CAC）</h5>CAC＝行銷與試吃總花費 ÷ 新增購買客數。依來源（廣告、KOL、推薦碼）分開記錄；另追蹤分析完成率與首購轉換率。</div></div>
+ <div class="rm" style="--c:var(--warn)"><span class="when">中期 6–18 個月</span><h4>深化生態：拉高顧客終身價值（LTV）</h4>
+  <h5>策略作法</h5><ul>
+  <li>主推<b>寄倉定期購（95 折）</b>，A 類主力不深折，用來鎖定回購。</li>
+  <li>用 ABC 行銷策略中心做指定配對（買 A 送 C、買 A 加價購 C、A＋B 搭配），提高連帶率。</li>
+  <li>串起會員分級、購物金與「我的毛孩」資料，依年齡與需求推播回購提醒（推播功能需新增）。</li>
+  <li>客服轉單分潤（需新增）：記錄轉單人、佣金比例與每月對帳，讓客服成為帶業績的單位。</li></ul>
+  <div class="kp"><h5>理論與指標：顧客終身價值（LTV）</h5><div class="fx">LTV＝客單價 × 購買頻率 × 顧客壽命</div>目前後台平均客單價：<b id="rmAov">尚無訂單</b>。目標 LTV／CAC 維持 3：1 以上（以毛利計算 LTV 較保守）；另追蹤定期購占比與 30 天回購率。</div></div>
+ <div class="rm" style="--c:var(--ink)"><span class="when">長期 18 個月以上</span><h4>數據變現：全數位的寵物飲食生態圈</h4>
+  <h5>策略作法</h5><ul>
+  <li>維持純電商，不投入高成本實體店。</li>
+  <li>在取得會員同意下，運用適配分析、毛孩資料與評論，反向開發高毛利自有配方（如泌尿、關節、腸胃、高齡保健）。</li>
+  <li>保健訴求上市前確認檢驗與標示法規，延續 SGS 報告公開的做法。</li></ul>
+  <div class="kp"><h5>數位快閃企劃</h5>每季一檔線上主題快閃（如「高齡毛孩月」）：限定組合、直播開罐、完成任務得購物金。追蹤參與率、限定品售出率與沉睡客回流數。</div></div>
+ </div>
   <div class="card tw"><table><thead><tr><th>訂單</th><th>時間</th><th>收件人</th><th>金額</th><th>付款</th><th>狀態</th></tr></thead><tbody id="ordT"></tbody></table></div>
  <div class='card' style='margin-top:16px'><h3>商品上下架</h3><p class='meta'>切換狀態、改價格或庫存後立即生效，下架商品不會出現在前台。</p><p class='meta' id='stkNote'></p><div class='tw' style='max-height:340px;overflow:auto'><table><thead><tr><th>商品</th><th>圖片</th><th>寵物</th><th>價格</th><th>庫存</th><th>狀態</th></tr></thead><tbody id='prodT'></tbody></table></div>
   <h3 style='margin-top:14px'>新增商品</h3><div class='row'><input id='npN' class='fi' placeholder='商品名稱'><select id='npPet' class='fi'></select><select id='npC' class='fi'></select><input id='npP' class='fi' type='number' min='1' placeholder='價格' style='width:110px'><button class='btn' id='npAdd'>新增並上架</button></div></div>
@@ -893,13 +920,14 @@ let ADM=false,UNLOCK=false;
 function isSeller(){const m=SESS&&me();return !!(m&&m.role=='seller'&&(!DB||OWNER))}
 function applyAdmin(){const v=isSeller();$('#admin').hidden=!v;$('#admLink').hidden=!v;
  if(v){renderAdmin();renderMgr()}
- else{['kpi','chPet','chCat','chProd','ordT','prodT','stkNote','admNote'].forEach(id=>{const e=$('#'+id);if(e)e.innerHTML=''});if(location.hash=='#admin')history.replaceState(null,'',location.pathname+location.search)}admRoute()}
+ else{['kpi','chPet','chCat','chProd','ordT','prodT','stkNote','admNote','rmAov'].forEach(id=>{const e=$('#'+id);if(e)e.innerHTML=''});if(location.hash=='#admin')history.replaceState(null,'',location.pathname+location.search)}admRoute()}
 function admRoute(){const on=location.hash=='#admin'&&isSeller(),was=document.body.classList.contains('admv');document.body.classList.toggle('admv',on);document.title=on?'賣家後台｜肉球日常':'肉球日常｜寵物鮮食適配分析';if(on&&!was){scrollTo(0,0);renderAdmin();renderMgr()}}
 addEventListener('hashchange',admRoute);
 function showAdmin(b){ADM=b;applyAdmin()}
 function bars(m,lab,fmt){const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class='hb'><span>${esc(lab(k))}</span><div class='bar'><i style='width:${v/mx*100}%'></i></div><b>${fmt(v)}</b></div>`).join(''):'<p class="meta">尚無資料</p>'}
 function renderAdmin(){
  if($('#admin').hidden)return;
+  $('#rmAov').textContent=ORD.length?money(Math.round(ORD.reduce((s,x)=>s+x.total,0)/ORD.length)):'尚無訂單';
  const o=[...ORD].sort((a,b)=>b.ts-a.ts),rev=o.reduce((s,x)=>s+x.total,0),n=o.length,sub=o.filter(x=>x.items.some(i=>i.type.startsWith('定期'))).length,byPet={},byProd={},byCat={};
  o.forEach(x=>x.items.forEach(i=>{const a=i.pr*i.q;byPet[i.pet]=(byPet[i.pet]||0)+a;byCat[i.c]=(byCat[i.c]||0)+a;byProd[i.n]=(byProd[i.n]||0)+i.q}));
  $('#kpi').innerHTML=[['訂單數',n],['營收',money(rev)],['客單價',n?money(rev/n):'$0'],['含定期購的訂單',n?Math.round(sub/n*100)+'%':'0%']].map(([a,b])=>`<div class='card'><div class='meta'>${a}</div><div class='kcal' style='font-size:1.8rem'>${b}</div></div>`).join('');
