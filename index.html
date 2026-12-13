@@ -47,7 +47,7 @@ input[type=number],select{width:100%;padding:9px 12px;border-radius:12px;border:
 .rec{border-top:1px dashed var(--line);padding:14px 0}
 .rec:first-of-type{border-top:0}
 .abc{display:inline-block;min-width:24px;text-align:center;border-radius:8px;padding:1px 8px;font-weight:800;font-size:.82rem;color:#fff}.abc.A{background:var(--accent);color:var(--accent-ink)}.abc.B{background:var(--abcB);color:#1d1a14}.abc.C{background:var(--abcC)}
-.abcCtl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}.abcCtl label{display:flex;align-items:center;gap:6px}
+.abcCtl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}.abcCtl label{display:flex;align-items:center;gap:6px}.abcPer{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .abcTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.abcTiles>div{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);min-width:0}.abcTiles b{font-size:1.3rem}
 .abcAl{border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--warnbg);color:var(--warn);font-size:.92rem}.abcAl.info{background:var(--bg);color:var(--ink);border:1px solid var(--line)}.abcRecH{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:16px 0 6px}.abcRecH h3{font-size:1.05rem}.abcAl .rb{margin-top:4px;line-height:1.8}
 .pareto{width:100%;height:auto;max-height:260px}.pareto text{fill:var(--muted);font-size:10px}
@@ -233,6 +233,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);padding-top:30
  <div class="card" id="abcCard" style="margin-top:16px"><h3>ABC 分析（商品貢獻度）</h3>
   <p class="meta">依後台訂單資料自動計算，有新訂單、改狀態、改庫存就會即時更新。A 類是貢獻最高的主力商品，B 類次之，C 類貢獻低或沒有銷售。</p>
   <div class="abcCtl"><label>分析依據 <select id="abcM" class="fi"><option value="rev">營收</option><option value="qty">銷量（件數）</option></select></label><label>A 類累計到 <input id="abcA" class="fi" type="number" min="1" max="98" style="width:72px">%</label><label>B 類累計到 <input id="abcB" class="fi" type="number" min="2" max="99" style="width:72px">%</label><label><input id="abcU" type="checkbox"> 包含待付款訂單</label></div>
+  <div class="abcCtl"><label>統計期間 <select id="abcG" class="fi"><option value="all">全部期間</option><option value="y">依年</option><option value="m">依月</option><option value="d">依日</option></select></label><span class="abcPer" id="abcPer" style="display:none"><button class="chip" data-abcp="-1" aria-label="上一個期間">‹</button><input id="abcY" class="fi" type="number" min="2000" max="2100" style="width:84px" aria-label="年份"><input id="abcMo" class="fi" type="month" aria-label="月份"><input id="abcD" class="fi" type="date" aria-label="日期"><button class="chip" data-abcp="1" aria-label="下一個期間">›</button><button class="chip" data-abcp="0" id="abcNow">今天</button></span></div>
   <div class="abcTiles" id="abcSum"></div><div id="abcRec"></div><div id="abcAlert"></div><div id="abcChart"></div>
   <div class="tw" style="max-height:380px;overflow:auto;margin-top:10px"><table><thead><tr><th>級別</th><th>#</th><th>商品</th><th>寵物</th><th>營收</th><th>銷量</th><th>占比</th><th>累計</th><th>庫存</th><th>建議</th></tr></thead><tbody id="abcT"></tbody></table></div></div>
  <div class="card" id="promoCard" style="margin-top:16px"><h3>🎯 ABC 行銷策略中心</h3>
@@ -666,13 +667,18 @@ async function mySpend(){return(await myOrders()).filter(o=>o.status!='待付款
 function renderTier(){const b=$('#tierBox');if(!b)return;if(!SESS){b.innerHTML='';return}const i=tierIdx(MSP),t=TIERS[i],nx=TIERS[i+1];
  b.innerHTML=`<div class='item'><span>會員等級</span><b>${t.e} ${t.n}</b></div><div class='item'><span>累積消費</span><b>${money(MSP)}</b></div>`+(nx?`<div class='meta'>再消費 ${money(nx.min-MSP)} 升級 ${nx.e}${nx.n}</div><div style='height:8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden'><div style='height:100%;width:${Math.min(100,(MSP-t.min)/(nx.min-t.min)*100)}%;background:var(--accent)'></div></div>`:`<div class='meta'>已達最高等級 🎉</div>`)+`<div class='meta' style='margin-top:6px'>${TIERS.map((x,j)=>`<span style='${j==i?'font-weight:800;color:var(--accent)':''}'>${x.n} ${money(x.min)}</span>`).join(' → ')}</div><div class='meta'>🎁 免費試吃包：${i>=TRIAL_TIER?'已解鎖':TIERS[TRIAL_TIER].n+'解鎖'}</div>`}
 /* ===== ABC 分析 ===== */
-let ABC={m:'rev',a:80,b:95,u:true};
-try{Object.assign(ABC,JSON.parse(localStorage.getItem('mj_abc')||'{}'))}catch(e){}
-function abcCalc(){const map={};let tq=0,gq=0,t0=Infinity;P.forEach(p=>{if(!p.trial)map[p.id]={p,rev:0,qty:0}});
- ORD.forEach(o=>{if(!ABC.u&&o.status=='待付款')return;t0=Math.min(t0,o.ts||Date.now());o.items.forEach(i=>{if(isTrial(i.id)){tq+=i.q;return}if(i.gift){gq+=i.q;return}const e=map[i.id]||(map[i.id]={p:{id:i.id,n:i.n,pet:i.pet,c:i.c,off:true,gone:true},rev:0,qty:0});e.rev+=i.pr*i.q;e.qty+=i.q})});
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let ABC={m:'rev',a:80,b:95,u:true,g:'all',d:ymd(Date.now())};
+try{const sv=JSON.parse(localStorage.getItem('mj_abc')||'{}');['m','a','b','u'].forEach(k=>{if(sv[k]!=null)ABC[k]=sv[k]})}catch(e){}
+function abcRange(){if(ABC.g=='all')return null;let[y,m,d]=String(ABC.d).split('-').map(Number);if(!(y>=2000&&m>=1&&m<=12&&d>=1&&d<=31)){ABC.d=ymd(Date.now());[y,m,d]=ABC.d.split('-').map(Number)}
+ return ABC.g=='y'?[+new Date(y,0,1),+new Date(y+1,0,1)]:ABC.g=='m'?[+new Date(y,m-1,1),+new Date(y,m,1)]:[+new Date(y,m-1,d),+new Date(y,m-1,d+1)]}
+function abcLabel(){if(ABC.g=='all')return'全部期間';const[y,m,d]=String(ABC.d).split('-').map(Number);return ABC.g=='y'?y+' 年':ABC.g=='m'?y+' 年 '+m+' 月':y+' 年 '+m+' 月 '+d+' 日'}
+function abcStep(n){const[y,m,d]=String(ABC.d).split('-').map(Number);if(!n){ABC.d=ymd(Date.now());return}const t=ABC.g=='y'?new Date(y+n,0,1):ABC.g=='m'?new Date(y,m-1+n,1):new Date(y,m-1,d+n);ABC.d=ymd(t)}
+function abcCalc(all){const R=all?null:abcRange(),map={};let tq=0,gq=0,t0=Infinity,on=0;P.forEach(p=>{if(!p.trial)map[p.id]={p,rev:0,qty:0}});
+ ORD.forEach(o=>{if(!ABC.u&&o.status=='待付款')return;if(R&&!(o.ts>=R[0]&&o.ts<R[1]))return;on++;t0=Math.min(t0,o.ts||Date.now());o.items.forEach(i=>{if(isTrial(i.id)){tq+=i.q;return}if(i.gift){gq+=i.q;return}const e=map[i.id]||(map[i.id]={p:{id:i.id,n:i.n,pet:i.pet,c:i.c,off:true,gone:true},rev:0,qty:0});e.rev+=i.pr*i.q;e.qty+=i.q})});
  const k=ABC.m=='rev'?'rev':'qty',arr=Object.values(map).filter(e=>!e.p.off||e[k]>0).sort((x,y)=>y[k]-x[k]||String(x.p.n).localeCompare(String(y.p.n),'zh-TW')),tot=arr.reduce((a,e)=>a+e[k],0);let cum=0;
  arr.forEach(e=>{const v=e[k];if(!tot||!v){e.cls='C';e.share=0;e.cum=tot?cum/tot*100:0;e.zero=true;return}const prev=cum/tot*100;cum+=v;e.share=v/tot*100;e.cum=cum/tot*100;e.cls=prev<ABC.a?'A':prev<ABC.b?'B':'C'});
- return{arr,tot,k,tq,gq,days:Math.max(7,(Date.now()-t0)/864e5)}}
+ return{arr,tot,k,tq,gq,on,days:R?Math.max(1,(Math.min(R[1],Date.now())-R[0])/864e5):Math.max(7,(Date.now()-t0)/864e5)}}
 /* 經營建議：依 ABC 結果、日均銷量與目前庫存即時產生，訂單、庫存、價格或上下架一變動就會重算 */
 function abcRecs(R){const{arr,tot,k,days}=R;if(!tot)return'';
  const STK=30,unit=k=='rev'?'營收':'銷量',live=arr.filter(e=>!e.p.off&&!e.p.gone),out=[],
@@ -724,19 +730,24 @@ function abcChart(arr,k){const top=arr.filter(e=>!e.zero).slice(0,12);if(!top.le
  <polyline fill='none' stroke='var(--ink)' stroke-width='2' points='${top.map((e,i)=>`${l+i*step+step/2},${Yp(e.cum)}`).join(' ')}'/>${top.map((e,i)=>`<circle cx='${l+i*step+step/2}' cy='${Yp(e.cum)}' r='3' fill='var(--ink)'/>`).join('')}
  </svg><p class='meta'>長條是各商品${k=='rev'?'營收':'銷量'}（前 ${n} 名，數字為排名），黑線是累計占比，虛線是 A、B 類的分界。</p>`}
 function renderAbc(){const card=$('#abcCard');if(!card||$('#admin').hidden)return;
- const set=(id,v,c)=>{const e=$('#'+id);if(e&&document.activeElement!==e){c?e.checked=v:e.value=v}};set('abcM',ABC.m);set('abcA',ABC.a);set('abcB',ABC.b);set('abcU',ABC.u,1);
- const{arr,tot,k,tq,gq,days}=abcCalc(),trialNote=`<div class='abcAl info'>🎁 試吃包是免費贈品，不列入 ABC 排名；累計已領取 ${tq} 份；行銷贈品累計送出 ${gq} 件（不計入營收與銷量）。</div>`,fv=v=>k=='rev'?money(v):v+' 件',unit=k=='rev'?'營收':'銷量',sold=arr.filter(e=>!e.zero);
- if(!tot){$('#abcSum').innerHTML='';$('#abcRec').innerHTML='';$('#abcChart').innerHTML='';$('#abcAlert').innerHTML="<div class='abcAl info'>目前還沒有可分析的訂單。有訂單之後，這裡會自動依貢獻度分成 A、B、C 三級。</div>"+trialNote;$('#abcT').innerHTML='<tr><td colspan=10>還沒有銷售資料。</td></tr>';return}
+ const set=(id,v,c)=>{const e=$('#'+id);if(e&&document.activeElement!==e){c?e.checked=v:e.value=v}};set('abcM',ABC.m);set('abcA',ABC.a);set('abcB',ABC.b);set('abcU',ABC.u,1);{const[yy,mm]=String(ABC.d).split('-');set('abcG',ABC.g);set('abcY',+yy);set('abcMo',yy+'-'+mm);set('abcD',ABC.d);$('#abcPer').style.display=ABC.g=='all'?'none':'flex';$('#abcY').style.display=ABC.g=='y'?'':'none';$('#abcMo').style.display=ABC.g=='m'?'':'none';$('#abcD').style.display=ABC.g=='d'?'':'none';$('#abcNow').textContent=ABC.g=='y'?'今年':ABC.g=='m'?'本月':'今天'}
+ const{arr,tot,k,tq,gq,on,days}=abcCalc(),lab=abcLabel(),per=ABC.g=='all'?'累計':'此期間',trialNote=`<div class='abcAl info'>🎁 試吃包是免費贈品，不列入 ABC 排名；${per}已領取 ${tq} 份；行銷贈品${per}送出 ${gq} 件（不計入營收與銷量）。</div>`,fv=v=>k=='rev'?money(v):v+' 件',unit=k=='rev'?'營收':'銷量',sold=arr.filter(e=>!e.zero);
+ if(!tot){$('#abcSum').innerHTML='';$('#abcRec').innerHTML='';$('#abcChart').innerHTML='';$('#abcAlert').innerHTML=`<div class='abcAl info'>${ABC.g=='all'?'目前還沒有可分析的訂單。有訂單之後，這裡會自動依貢獻度分成 A、B、C 三級。':lab+' 沒有可分析的訂單，換個期間看看，或改選「全部期間」。'}</div>`+trialNote;$('#abcT').innerHTML='<tr><td colspan=10>還沒有銷售資料。</td></tr>';return}
  $('#abcSum').innerHTML=['A','B','C'].map(c=>{const g=arr.filter(e=>e.cls==c),v=g.reduce((a,e)=>a+e[k],0);return `<div><span class='abc ${c}'>${c}</span> <b>${g.length}</b> 項<div class='meta'>占全部商品 ${(g.length/arr.length*100).toFixed(0)}%，貢獻${unit} ${(v/tot*100).toFixed(1)}%（${fv(v)}）</div></div>`}).join('');
  $('#abcRec').innerHTML=abcRecs({arr,tot,k,days});
  $('#abcAlert').innerHTML=trialNote;
- $('#abcChart').innerHTML=abcChart(arr,k);
+ $('#abcChart').innerHTML=`<p class='meta'>統計期間：<b>${lab}</b>，共 ${on} 張訂單</p>`+abcChart(arr,k);
  const adv=e=>e.cls=='A'?(!e.p.off&&stockOf(e.p)<=LOW?'優先補貨':'主力，維持庫存'):e.cls=='B'?'穩定，正常備貨':e.zero?'促銷或下架':'控制庫存';
  $('#abcT').innerHTML=arr.map((e,i)=>`<tr><td><span class='abc ${e.cls}'>${e.cls}</span></td><td>${i+1}</td><td>${esc(e.p.n)}${e.p.off?" <span class='meta'>（已下架）</span>":''}</td><td>${PETS[e.p.pet]?PETS[e.p.pet].n:''}</td><td>${money(e.rev)}</td><td>${e.qty}</td><td>${e.share.toFixed(1)}%</td><td>${e.cum.toFixed(1)}%</td><td>${e.p.gone?'-':stockOf(e.p)+' '+stTag(e.p)}</td><td>${adv(e)}</td></tr>`).join('')}
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#abcCard'))return;
  if(t.id=='abcM')ABC.m=t.value;if(t.id=='abcU')ABC.u=t.checked;
+ if(t.id=='abcG')ABC.g=t.value;
+ if(t.id=='abcY'){const y=Math.round(+t.value);if(y>=2000&&y<=2100){const q=String(ABC.d).split('-');ABC.d=y+'-'+q[1]+'-'+q[2]}}
+ if(t.id=='abcMo'&&/^\d{4}-\d{2}$/.test(t.value))ABC.d=t.value+'-01';
+ if(t.id=='abcD'&&/^\d{4}-\d{2}-\d{2}$/.test(t.value))ABC.d=t.value;
  if(t.id=='abcA'||t.id=='abcB'){let a=Math.round(+$('#abcA').value),b=Math.round(+$('#abcB').value);if(!(a>=1&&a<=98&&b>a&&b<=99)){toast('請輸入 A 類 1–98%、B 類比 A 類大且不超過 99%');$('#abcA').value=ABC.a;$('#abcB').value=ABC.b;return}ABC.a=a;ABC.b=b}
- try{localStorage.setItem('mj_abc',JSON.stringify(ABC))}catch(x){}renderAbc()});
+ try{localStorage.setItem('mj_abc',JSON.stringify({m:ABC.m,a:ABC.a,b:ABC.b,u:ABC.u}))}catch(x){}renderAbc()});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-abcp]');if(!t)return;abcStep(+t.dataset.abcp);renderAbc()});
 /* ===== 行銷策略引擎：A 主力／B 人氣／C 超值福利 ===== */
 let PROMO={ab:null,ts:0,bundles:[],r:{gift:{on:true,min:800,cap:300},addon:{on:true,min:600,off:50,max:2},pair:{on:true,off:10,max:2},multi:{on:true,n:3}}},GP=0;
 const DEF=()=>{if(DEF.c)return DEF.c;const a=P.filter(p=>!p.trial).map(p=>({id:p.id,v:(p.sold||0)*(p.pr0!=null?p.pr0:p.pr)})).sort((x,y)=>y.v-x.v),t=a.reduce((s,e)=>s+e.v,0);let c=0;DEF.c={};a.forEach(e=>{const pv=t?c/t*100:100;c+=e.v;DEF.c[e.id]=!e.v?'C':pv<80?'A':pv<95?'B':'C'});return DEF.c};
@@ -809,7 +820,7 @@ function renderPromo(f){const box=$('#promoUI');if(!box||$('#admin').hidden)retu
  <div class="abcAl info"><b>C 長尾（貢獻低或無銷售）</b>｜角色：消化庫存、創造試用與回購理由。<br>做法：當贈品與加價購，讓客人先試再回購；多件免費清庫存；連續無銷售且庫存高者縮減進貨或下架。<br>追蹤：C 類庫存天數、收到贈品後 30 天回購率。</div>
  <div class="abcAl info"><b>操作提醒</b>：①贈品單價上限要低於毛利，先算成本再調門檻；②贈品不計入 ABC，避免 C 類被誤判；③分級每月重算一次並按「套用」；④贈品用完庫存會自動停送；⑤想反過來「買 C 送 A」不建議，會直接侵蝕主力利潤。</div></details>`}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.ao)addAO(+t.dataset.ao);
- if(t.dataset.pp=='pub'){const A=abcCalc();if(!A.tot){toast('還沒有訂單可分析，先沿用預設分級');return}const m={};A.arr.forEach(x=>{if(!x.p.gone)m[x.p.id]=x.cls});PROMO.ab=m;PROMO.ts=Date.now();saveCatalog();renderGrid();renderCart();renderPromo(true);toast('已套用目前的 ABC 分級')}
+ if(t.dataset.pp=='pub'){const A=abcCalc(true);if(!A.tot){toast('還沒有訂單可分析，先沿用預設分級');return}const m={};A.arr.forEach(x=>{if(!x.p.gone)m[x.p.id]=x.cls});PROMO.ab=m;PROMO.ts=Date.now();saveCatalog();renderGrid();renderCart();renderPromo(true);toast('已套用目前的 ABC 分級')}
  if(t.dataset.pp=='reset'){PROMO.ab=null;PROMO.ts=0;saveCatalog();renderGrid();renderCart();renderPromo(true);toast('已還原預設分級')}});
 document.addEventListener('change',e=>{const g=e.target.closest('#giftSel');if(g){GP=+g.value;renderCart();return}const t=e.target.closest('[data-pr]');if(!t)return;const[k,f]=t.dataset.pr.split('.');
  if(t.type=='checkbox')PROMO.r[k][f]=t.checked;else{const v=Math.round(+t.value);if(!(v>=1)||(f=='off'&&v>90)||(k=='multi'&&v<2)){toast(f=='off'?'折扣請輸入 1–90':'請輸入有效數字');renderPromo(true);return}PROMO.r[k][f]=v}
