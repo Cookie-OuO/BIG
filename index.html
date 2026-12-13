@@ -571,7 +571,11 @@ const CAN_VIDEO={},CAN_VIDEO_DEFAULT='can-opening.mp4';
 const AI_Q=[['挑嘴','我家毛孩很挑嘴，可以怎麼挑？'],['腸胃敏感','腸胃敏感的毛孩適合哪些產品？'],['泌尿保健','貓咪需要泌尿保健，有推薦的嗎？'],['皮毛亮澤','想改善毛髮光澤，適合吃什麼？'],['關節保健','高齡犬要照顧關節，怎麼選？'],['體重管理','毛孩太胖了，有低熱量的選擇嗎？'],['幼年期','幼貓或幼犬適合哪些主食？'],['小動物','兔子除了牧草還能吃什麼？'],['預算 500','預算 $500 以內可以怎麼搭配？'],['試吃包','第一次買，試吃包要怎麼領？'],['換糧','換新鮮食要怎麼慢慢轉換？']];
 let AIH=[],AIBUSY=false,AIOK=false;
 /* AI 營養師「預設回答」：點常見問題會直接回覆；AI 連不上時，也會用關鍵字比對這裡的內容。商品由目前上架且有庫存的清單自動挑選，改價格、庫存、下架都會同步。 */
+/* 人工客服管道：填入你的真實連結即可（沒填的不會顯示按鈕）。例：line:'https://line.me/R/ti/p/@你的ID'、tel:'0912345678'、email:'service@你的網域'、hours:'週一至週五 10:00–18:00' */
+const CS_CONTACT={line:'',tel:'',email:'',hours:''};
+const AI_HAND_MSG='這個問題我沒有預設的標準答案，為了給你正確的資訊，已為你轉接人工客服，由專人協助你。';
 const AI_FAQ=[
+{k:['客服','真人','人工','人員','訂單','退貨','退款','換貨','出貨','發票','查單','寄丟','破損','投訴'],hand:1,a:'訂單、退換貨與帳務相關的問題，需要由客服人員協助，已為你轉接人工客服。'},
 {k:['挑嘴','不愛吃','不吃','偏食','食慾'],tag:'picky',a:'挑嘴的毛孩可以先從**氣味香、質地軟嫩**的鮮食開始，每次只換一點點，觀察 2～3 天。也可以把試吃包拌在原本的食物裡，確認喜歡再買正式包裝。\n下面是目前挑嘴適口的熱門商品，也告訴我是貓還是狗，我幫你縮小範圍。'},
 {k:['腸胃','軟便','拉肚子','腹瀉','敏感','過敏','低敏'],tag:'digest',a:'腸胃敏感建議選**單一肉種、成分單純**的配方，並且慢慢換食，避免一次換太多變數。\n下面是腸胃保健方向的商品。如果軟便或拉肚子超過 2 天、精神食慾變差，請先帶毛孩看獸醫。'},
 {k:['泌尿','結石','尿路','喝水','膀胱'],tag:'urinary',pet:'cat',a:'貓咪泌尿保健的重點是**多喝水、攝取足夠水分**，高含水量的鮮食是不錯的方向，也建議多準備幾個水碗。\n下面是泌尿保健方向的商品。如果已經出現頻尿、尿不出來或血尿，請立刻就醫，不要只靠飲食處理。'},
@@ -585,11 +589,12 @@ const AI_FAQ=[
 {k:['換糧','換食','轉換','換新','過渡','換成鮮食'],none:1,a:'換新食物建議用 **7～10 天慢慢轉換**：\n第 1～3 天：新食物約 25%，舊食物 75%\n第 4～6 天：各 50%\n第 7～9 天：新食物 75%\n之後：100% 新食物\n過程中若軟便、嘔吐或不吃，就退回前一個比例多停留幾天。'},
 {k:['潔牙','牙結石','牙齦','口臭','牙'],tag:'dental',a:'潔牙護齦可以搭配**咀嚼型零食或護齦配方**，但仍建議定期檢查口腔，牙結石嚴重時需要獸醫處理。\n下面是潔牙護齦方向的商品。'},
 {k:['便秘','纖維','高纖','毛球','排便'],tag:'fiber',a:'排便不順可以選**高纖護腸**的配方，並確認毛孩有喝足夠的水。\n下面是高纖護腸方向的商品。若超過 2 天沒排便或看起來不舒服，請就醫。'},
-{k:['貓','主食','主餐'],pet:'cat',c:'food',a:'貓是肉食動物，主食要以**動物性蛋白為主、水分足夠**。\n下面是目前熱銷的貓咪主食。告訴我年齡、體重和有沒有特殊需求，我可以再幫你縮小範圍。'},
+{k:['貓'],pet:'cat',c:'food',a:'貓是肉食動物，主食要以**動物性蛋白為主、水分足夠**。\n下面是目前熱銷的貓咪主食。告訴我年齡、體重和有沒有特殊需求，我可以再幫你縮小範圍。'},
 {k:['狗','犬'],pet:'dog',c:'food',a:'狗狗的主食可以選**肉類為主、搭配蔬菜**的鮮食，並依年齡與體型調整份量。\n下面是目前熱銷的狗狗主食。告訴我年齡、體重和有沒有特殊需求，我可以再幫你縮小範圍。'},
 {k:['運費','免運','配送','寄送','物流'],none:1,a:'訂單**滿 $1,200 免運費**，未滿收 $120 運費，試吃包免費且免運。結帳時會自動計算，購物車也能看到優惠。'},
 {k:['會員','點數','等級','鐵牌','黃金','鑽石'],none:1,a:'註冊會員後，累積消費可升級（青銅、鐵牌、黃金、鑽石、黑金），**鐵牌以上可每月領 2 份免費試吃包**。每消費 $100 可累積 1 點。登入後在會員中心可以看到目前進度。'},
-{k:['獸醫','生病','嘔吐','症狀','用藥','藥','診斷'],none:1,a:'我不是獸醫，沒辦法診斷或建議用藥。如果毛孩有**持續嘔吐、拉肚子、不吃不喝、精神很差或排尿異常**，請盡快帶去動物醫院。就醫後如果醫師有飲食限制，也可以告訴我，我幫你找合適的商品。'}
+{k:['獸醫','生病','嘔吐','症狀','用藥','藥','診斷'],none:1,a:'我不是獸醫，沒辦法診斷或建議用藥。如果毛孩有**持續嘔吐、拉肚子、不吃不喝、精神很差或排尿異常**，請盡快帶去動物醫院。就醫後如果醫師有飲食限制，也可以告訴我，我幫你找合適的商品。'},
+{k:['挑合適','幫我挑','幫我選','主食','主餐','推薦'],a:'先依目前熱銷商品幫你挑幾款。告訴我毛孩的種類、年齡、體重和需求（挑嘴、腸胃等），我可以再縮小範圍。'}
 ];
 const AI_FAQ_DEFAULT='我先列出目前的熱銷商品給你參考。想要更準確的推薦，可以告訴我：\n1. 毛孩是貓、狗還是小動物\n2. 年齡與體重\n3. 有沒有挑嘴、腸胃或其他需求\n也可以直接點下方的常見問題。';
 function aiPick(o,pet){
@@ -608,9 +613,10 @@ function aiFaq(text){
  const t=String(text||'').toLowerCase(),pet=/貓/.test(t)&&/狗|犬/.test(t)?null:/貓/.test(t)?'cat':/狗|犬/.test(t)?'dog':null;let best=null,bs=0;
  AI_FAQ.forEach(f=>{const sc=f.k.filter(w=>t.includes(w)).length;if(sc>bs){bs=sc;best=f}});
  if(!best)return null;
- return{reply:best.a,products:best.none?[]:aiPick(best,pet)}}
-function aiDefault(){return{reply:AI_FAQ_DEFAULT,products:aiPick({})}}
-const aiAsst=m=>({role:'assistant',content:JSON.stringify(m),reply:m.reply,products:m.products});
+ return best.hand?{reply:best.a,products:[],hand:1}:{reply:best.a,products:best.none?[]:aiPick(best,pet)}}
+function aiDefault(){return{reply:AI_HAND_MSG,products:[],hand:1}}
+function csCard(){const c=CS_CONTACT,b=[];if(c.line)b.push(`<a class='btn' href='${esc(c.line)}' target='_blank' rel='noopener'>LINE 客服</a>`);if(c.tel)b.push(`<a class='chip' href='tel:${esc(c.tel)}'>電話 ${esc(c.tel)}</a>`);if(c.email)b.push(`<a class='chip' href='mailto:${esc(c.email)}'>Email</a>`);return `<div class='aic'><div><b>人工客服</b><div class='meta'>${c.hours?esc(c.hours):'由專人為你解答'}</div></div>${b.length?`<div class='row'>${b.join('')}</div>`:''}</div>`}
+const aiAsst=m=>({role:'assistant',content:JSON.stringify(m),reply:m.reply,products:m.products,hand:m.hand?1:0});
 
 function aiCatalog(){return P.filter(p=>!p.off).map(p=>{const n=stockOf(p);return[p.id,p.n,PETS[p.pet].n,CAT[p.c],p.pr||'免費',p.meat,(p.tags||[]).map(t=>TAG[t]).join('/'),p.k||'',n<=0?'售完':n<=LOW?'剩'+n:'有貨',p.trial?'試吃包':''].join('|')}).join('\n')}
 function aiContext(){const m=SESS&&me(),L=[];
@@ -635,19 +641,17 @@ const aiFmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>'
 function aiCard(id){const p=P.find(x=>x.id==id);if(!p)return'';const out=stockOf(p)<=0;return `<div class='aic'><div><b>${esc(p.n)}</b><div class='meta'>${PETS[p.pet].n}｜${pmoney(p)} ${stTag(p)}</div></div><div class='row'><button class='btn' style='padding:4px 14px' data-add='${p.id}'${out?' disabled':''}>${out?'售完':'加入'}</button><button class='chip' data-view='${p.id}'>詳情</button></div></div>`}
 function aiRender(){const l=$('#aiMsgs');if(!l)return;$('#aiQuick').innerHTML=AI_Q.map(([k,v])=>`<button class="chip" data-aiq="${esc(v)}">${k}</button>`).join('');const m=SESS&&me(),q=[m&&(m.pets||[])[0]?`幫 ${m.pets[0].name} 挑合適的商品`:'幫我的貓挑一款主食','幫我的狗挑一款主食','我家毛孩很挑嘴怎麼辦？'];
  l.innerHTML=(AIH.length?'':`<div class='aim a'>嗨，我是肉球日常的 AI 營養師。告訴我毛孩的種類、年齡、體重和挑食或健康狀況，我會依店裡現有的商品幫你挑。</div><div class='aiq'>${q.map(x=>`<button class='chip' data-aiq='${esc(x)}'>${esc(x)}</button>`).join('')}</div>`)+
- AIH.map(m=>m.role=='user'?`<div class='aim u'>${esc(m.content)}</div>`:`<div class='aim a'>${aiFmt(m.reply)}${(m.products||[]).map(aiCard).join('')}</div>`).join('')+(AIBUSY?"<div class='aim a meta'>思考中…</div>":'');l.scrollTop=l.scrollHeight;$('#aiSend').disabled=AIBUSY}
-async function aiSend(text,faq){text=String(text||'').trim();if(!text||AIBUSY)return;AIH.push({role:'user',content:text});AIBUSY=true;$('#aiIn').value='';aiRender();
- const pre=faq?aiFaq(text):null;
- if(pre){await new Promise(r=>setTimeout(r,300));AIH.push(aiAsst(pre))}
- else try{const r=parseAi(await aiAsk());AIH.push(aiAsst({reply:r.reply,products:r.products}))}
- catch(e){if(e&&e.code=='not_granted')AIH.push({role:'assistant',content:'',reply:aiErr(e),products:[],err:1});else AIH.push(aiAsst(aiFaq(text)||aiDefault()))}
+ AIH.map(m=>m.role=='user'?`<div class='aim u'>${esc(m.content)}</div>`:`<div class='aim a'>${aiFmt(m.reply)}${(m.products||[]).map(aiCard).join('')}${m.hand?csCard():''}</div>`).join('')+(AIBUSY?"<div class='aim a meta'>思考中…</div>":'');l.scrollTop=l.scrollHeight;$('#aiSend').disabled=AIBUSY}
+async function aiSend(text){text=String(text||'').trim();if(!text||AIBUSY)return;AIH.push({role:'user',content:text});AIBUSY=true;$('#aiIn').value='';aiRender();
+ await new Promise(r=>setTimeout(r,300));
+ AIH.push(aiAsst(aiFaq(text)||aiDefault()));
  AIBUSY=false;aiRender()}
 async function initAI(){let ok=false;try{if(SB)ok=true;else if(typeof claude!='undefined')ok=!!(await claude.use('sample'))}catch(e){}AIOK=ok;$('#aiBtn').hidden=!ok||!$('#aiPanel').hidden;
  document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.ai=='open'){$('#aiPanel').hidden=false;$('#aiBtn').hidden=true;aiRender();$('#aiIn').focus()}
   if(t.dataset.ai=='close'){$('#aiPanel').hidden=true;$('#aiBtn').hidden=!AIOK}
   if(t.dataset.ai=='clear'){AIH=[];aiRender()}
-  if(t.dataset.aiq)aiSend(t.dataset.aiq,true);
+  if(t.dataset.aiq)aiSend(t.dataset.aiq);
   if(t.id=='aiSend')aiSend($('#aiIn').value);
   if(t.dataset.view&&t.closest('#aiPanel')){$('#aiPanel').hidden=true;$('#aiBtn').hidden=!AIOK}});
  $('#aiIn').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();aiSend($('#aiIn').value)}})}
